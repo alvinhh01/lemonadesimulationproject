@@ -232,7 +232,10 @@
         <span class="section-kicker">04 · Turning weather into demand</span>
         <h2>Weather is not demand, so assumptions are needed</h2>
         <p>Historical forecast data tells us how often particular weather conditions occurred, but it does not tell us how many cups a lemonade stand would sell. I could not identify a sufficiently credible source for daily sales volumes for a comparable small drinks business. I therefore used assumed demand ranges and made that uncertainty explicit in the model.</p>
-        <p>Each weather category was represented by a triangular distribution, defined by a minimum, most likely and maximum daily demand. This distribution is useful when a precise historical sales dataset is unavailable but a plausible range and a most-likely value can be specified.</p>
+        <p>Each weather category was represented by a triangular distribution, defined by a minimum, most likely and maximum daily demand. This distribution is useful when a precise historical sales dataset is unavailable but a plausible range and a most-likely value can be specified. For a triangular distribution with minimum <em>a</em>, most likely value <em>m</em> and maximum <em>b</em>, I calculated its mean and variance as follows:</p>
+        <div class="formula">μ = (a + m + b) / 3<small>Mean of a triangular demand distribution</small></div>
+        <div class="formula">Var(X) = [(a − b)² + (m − a)(m − b)] / 18<small>Variance of a triangular demand distribution</small></div>
+        <p>I then combined the conditional means and second moments using the observed proportions of each weather category. Scenario A used three weather groups; Scenario B used six weather-and-temperature combinations. The overall variance was calculated as E[D²] − (E[D])².</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Weather category</th><th class="num">Minimum</th><th class="num">Most likely</th><th class="num">Maximum</th></tr></thead>
@@ -260,7 +263,7 @@
         <h2>How much does it cost to get the quantity wrong?</h2>
         <p>The next step was to connect demand to the economics of the stand. The newsvendor model balances two opposing costs: the lost contribution from not having enough stock, and the loss from preparing more than customers buy.</p>
         <h3>Estimating the economics per cup</h3>
-        <p>The recipe was based on a lemon iced tea reference, while ingredient and cup costs were estimated from supermarket prices recorded in the project costing work. The selling price was set at the midpoint of a $2.50–$3.80 range. The submission uses the $ symbol without explicitly labelling the currency, so I have reproduced it as written.</p>
+        <p>The recipe was based on a lemon iced tea reference. Ingredient and cup costs were estimated from supermarket prices recorded in the project costing work. The selling price was set at the midpoint of a $2.50–$3.80 range.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Input</th><th class="num">Amount per cup</th></tr></thead>
@@ -275,31 +278,45 @@
             </tbody>
           </table>
         </div>
-        <p>Salvage value represents the estimated recovery from unused ingredients at the end of the selling period. In this model, the ice was treated as having no salvage value because it melts, and the salvage estimate was built from the sugar and lemon components.</p>
+        <p>Salvage value represents the estimated recovery from unused ingredients at the end of the selling period. In this model, ice was assigned no salvage value because it melts. The remaining $0.098 salvage estimate came from the assumed recoverable value of sugar and lemon components.</p>
         <h3>Balancing underage and overage costs</h3>
         <p>The underage cost is the contribution missed when one fewer cup is available than demand requires. The overage cost is the net loss from preparing one extra cup that remains unsold.</p>
         <div class="formula">Critical ratio = (p − c) / (p − s)<small>p = selling price · c = unit cost · s = salvage value</small></div>
         <p>Using the project's inputs gives a critical ratio of approximately 0.9309. Under the normal approximation used in the notebook, this corresponds to a z-score of approximately 1.4828. The initial analytical quantity estimate is calculated as the mean demand plus the z-score multiplied by the demand standard deviation.</p>
         <div class="formula">Q = μ + zσ<small>Expected demand + service-level adjustment for demand uncertainty</small></div>
-        <p>The normal approximation produced initial benchmarks of approximately 310.9 cups (311) for Scenario A and 360.6 cups (361) for Scenario B. These were starting points rather than final answers. I tested order quantities from 200 to 500 cups in increments of 25—13 quantities per scenario, or 26 quantity tests in total. The simulation search identified 325 cups as the best tested quantity for Scenario A and 400 cups for Scenario B. The analytical approximation therefore understated the simulation-selected quantities by 14 and 39 cups respectively.</p>
+        <p>The normal approximation produced initial benchmarks of approximately 310.9 cups (311) for Scenario A and 360.6 cups (361) for Scenario B. These were starting points rather than final answers. The overall demand distribution is a probability-weighted mixture of right-skewed triangular distributions, and the observed weather categories were unevenly represented. That mixture may not be adequately captured by a single normal distribution.</p>
+        <p>I therefore tested order quantities from 200 to 500 cups in increments of 25—13 quantities per scenario, or 26 quantity tests in total. The Arena search identified 325 cups as the best tested quantity for Scenario A and 400 cups for Scenario B. The normal approximation understated these simulation-selected quantities by 14 and 39 cups respectively.</p>
       </section>
 
       <section id="simulation">
         <span class="section-kicker">06 · Testing the scenarios</span>
         <h2>Using simulation to compare the decisions</h2>
-        <p>An analytical quantity is useful for narrowing the search, but simulation allows candidate inventory levels to be compared under repeated demand uncertainty. I tested 13 order quantities, from 200 to 500 cups in increments of 25, for each scenario. The profit curves rose as the order quantity approached the best level and then declined as excess inventory became more likely. The highest tested profit occurred at 325 cups in Scenario A and 400 cups in Scenario B.</p>
+        <p>An analytical quantity is useful for narrowing the search, but simulation allows candidate inventory levels to be compared under repeated demand uncertainty. I tested 13 order quantities, from 200 to 500 cups in increments of 25, for each scenario. Both scenarios showed the same broad pattern: mean profit rose as the order quantity approached the best level, then declined as excess inventory became more likely.</p>
+        <p>In Scenario A, mean profit increased from $365.82 at Q = 200 to a maximum of $418.91 at Q = 325. It was almost unchanged at Q = 350 ($418.80), before declining to $392.83 at Q = 500. In Scenario B, mean profit rose from $395.98 to a maximum of $482.09 at Q = 400, then declined to $469.98 at Q = 500. Scenario B's mean profit was higher at every tested order quantity; the difference ranged from $30.16 at Q = 200 to $77.15 at Q = 500.</p>
+        <p>At the best tested quantity in each scenario, the quantity-search stage reported the following Arena results:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Scenario</th><th class="num">Best tested Q</th><th class="num">Search-stage mean profit</th><th class="num">Half-width</th><th class="num">95% CI</th></tr></thead>
+            <tbody>
+              <tr><td>A · Weather only</td><td class="num">325</td><td class="num">$418.91</td><td class="num">$6.03</td><td class="num">$412.88–$424.94</td></tr>
+              <tr><td>B · Weather + heat</td><td class="num">400</td><td class="num">$482.09</td><td class="num">$7.01</td><td class="num">$475.08–$489.10</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnotes">These figures come from the order-quantity search. They are distinct from the final 30-replication estimates reported in the next section, which were calculated in a separate experiment.</p>
+        <p>Some Arena outputs were flagged as “Corr”. One possible explanation noted in the analysis is that, at smaller order quantities, the stand may sell out on many simulated days, producing repeated identical daily profits and affecting the confidence-interval calculation. These flagged outputs should therefore be interpreted with care.</p>
         <p>For the final comparison, I ran 30 independent replications of 10,000 simulated days at those selected quantities: 325 cups for the weather-only policy and 400 cups for the weather-plus-heat policy. The two Arena models used the same default random-number stream and corresponding six-branch decision structure, synchronising weather draws and other random inputs across the paired replications. This made it possible to compare the scenarios using the difference in profit within each replication.</p>
-        <p>Confidence intervals were calculated across the 30 replications using the t critical value with 29 degrees of freedom. As a validity check, the average standard error reported within Arena runs was close to the empirical standard deviation across replications: $3.18 versus $3.35 for Scenario A, and $3.63 versus $3.88 for Scenario B.</p>
+        <p>Confidence intervals were calculated across the 30 replications using the t critical value with 29 degrees of freedom (t = 2.0452). As a validity check, the average standard error reported within Arena runs was close to the empirical standard deviation across replications: $3.18 versus $3.35 for Scenario A, and $3.63 versus $3.88 for Scenario B.</p>
         <div class="note"><p><strong>How to read the intervals:</strong> the 95% confidence interval describes the precision of the estimated mean daily profit across replications. It is not a prediction interval for the profit on any one particular day.</p></div>
       </section>
 
       <section id="results">
         <span class="section-kicker">07 · Results</span>
-        <h2>Including the hot-day demand adjustment increased simulated profit</h2>
+        <h2>The weather + heat scenario produced higher simulated profit</h2>
         <p>Across the final 30 paired replications, Scenario B (weather + heat, Q = 400) achieved mean daily profit of $479.21 (95% CI: $477.76–$480.65). Scenario A (weather only, Q = 325) achieved $416.34 (95% CI: $415.09–$417.59). The paired replication analysis estimated that Scenario B generated $62.86 more mean daily profit than Scenario A (95% CI: $62.56–$63.16). This is approximately 15.1% above the Scenario A mean, or $1,948.66 when extended across the 31 days of December.</p>
         <figure>
           <div class="figure-title">Mean simulated daily profit</div>
-          <div class="figure-subtitle">Dollars as reported in the project · final 30 paired replications</div>
+          <div class="figure-subtitle">Final 30 paired replications</div>
           <div class="profit-chart">
             <div class="profit-row"><span>Weather only</span><div class="profit-track"><div class="profit-fill" style="width:83.27%"></div></div><span class="profit-value">$416.34</span></div>
             <div class="profit-row"><span>Weather + heat</span><div class="profit-track"><div class="profit-fill alt" style="width:95.84%"></div></div><span class="profit-value">$479.21</span></div>
@@ -317,7 +334,7 @@
             </tbody>
           </table>
         </div>
-        <p>The paired difference was calculated from the unrounded profit values within each replication, so it may differ by one cent from subtracting the two rounded scenario means. The result compares two complete inventory policies—weather only at Q = 325 versus weather plus heat at Q = 400—rather than isolating temperature as the sole cause of the profit difference.</p>
+        <p>The paired difference was calculated from the unrounded profit values within each replication, so it may differ by one cent from subtracting the two rounded scenario means. The result compares two complete inventory policies—weather only at Q = 325 versus weather plus heat at Q = 400. It should not be interpreted as isolating temperature as the sole cause of the profit difference.</p>
         <p>The model also estimates an underage cost of $2.84 per cup (selling price minus wholesale unit cost). In other words, each additional cup of demand that cannot be served represents approximately $2.84 in lost contribution margin.</p>
       </section>
 
@@ -338,7 +355,7 @@
         <span class="section-kicker">09 · Conclusion</span>
         <h2>A small inventory decision connects data to operations</h2>
         <p>This project brought together data preparation, exploratory analysis, probability distributions, inventory theory and discrete-event simulation to examine a practical business question. Historical weather forecasts were transformed into daily categories, those categories informed a demand model, and the resulting uncertainty was used to compare two inventory strategies.</p>
-        <p>Under the assumed demand distributions and 25% hot-day multiplier, the weather-plus-heat policy selected 400 cups and produced $62.86 more mean daily profit than the weather-only policy at 325 cups in the final paired simulation. The estimated difference across December was $1,948.66. These results suggest that ignoring the modelled hot-day demand uplift could leave the stand understocked and miss sales, with an estimated lost contribution of $2.84 for each cup of unmet demand.</p>
+        <p>Under the assumed demand distributions and 25% hot-day multiplier, the weather-plus-heat scenario selected 400 cups and produced $62.86 more mean daily profit than the weather-only scenario at 325 cups in the final paired simulation. Extending that estimated daily difference across the 31 days of December gives $1,948.66. These results suggest that a weather-only inventory policy could leave the stand understocked relative to the modelled hot-day demand scenario. The estimated contribution missed for each cup of unmet demand was $2.84.</p>
         <p>The result should not be read as proof that hot weather increases real lemonade sales by 25%. It shows that, under the project's assumptions, incorporating the heat scenario and increasing the order quantity performed better in Arena. The broader value of the project is the decision-making process: making assumptions explicit, quantifying the cost of ordering too much or too little, and testing inventory choices before committing resources.</p>
         <p>The next step would be to replace assumed demand ranges with real sales observations and test whether the apparent benefit of temperature remains when the model is calibrated against actual customer behaviour.</p>
         <div class="refs">
