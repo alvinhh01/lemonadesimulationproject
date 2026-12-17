@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A data analytics and simulation project exploring how Singapore weather conditions can inform daily lemonade inventory decisions.">
+  <meta name="description" content="A project by Alvin Lim exploring lemonade inventory decisions under uncertain, weather-dependent demand in Singapore.">
   <meta name="theme-color" content="#f7f4ed">
   <title>How Much Lemonade Should You Prepare? | Alvin Lim</title>
   <style>
@@ -39,6 +39,7 @@
     h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.14; letter-spacing: -.025em; }
     h1 { max-width: 850px; font-size: clamp(2.8rem, 7vw, 5.7rem); margin: 18px 0 20px; }
     .dek { max-width: 760px; color: #47544e; font-family: var(--serif); font-size: clamp(1.2rem, 2.2vw, 1.55rem); line-height: 1.5; }
+    .formal-title { max-width: 850px; color: var(--green); font-size: .88rem; font-weight: 650; line-height: 1.5; margin: 18px 0 -8px; }
     .byline { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .82rem; margin-top: 28px; }
     .byline .dot { width: 5px; height: 5px; background: var(--yellow); border-radius: 50%; }
     .hero-panel { margin-top: 42px; background: var(--green); color: #fffdf8; border-radius: 8px; padding: 26px 30px; display: grid; grid-template-columns: 1.1fr 2fr; gap: 30px; box-shadow: var(--shadow); }
@@ -150,14 +151,14 @@
   </header>
 
   <div id="top" class="hero">
-    <div class="eyebrow">Data analytics · Inventory optimisation · Simulation</div>
     <h1>How much lemonade should you prepare?</h1>
-    <p class="dek">Using Singapore weather forecasts, probability models and simulation to explore how a small drinks business could make better daily inventory decisions.</p>
-    <div class="byline"><span>By Alvin Lim</span><span class="dot"></span><span>December 2026</span><span class="dot"></span><span>Approx. 7 min read</span></div>
+    <p class="formal-title">Project: Using Monte Carlo Simulation to Develop an Optimal Solution for a Lemonade Vendor (Newsvendor Problem)</p>
+    <p class="dek">Using Singapore weather forecasts, the newsvendor model and Arena simulation to compare inventory decisions under uncertain, weather-dependent demand.</p>
+    <div class="byline"><span>Alvin Lim Huan Hao</span></div>
     <div class="hero-panel">
       <div>
-        <strong>A simple question with a surprisingly difficult answer.</strong>
-        <p>Prepare too little and potential sales are lost. Prepare too much and ingredients may go to waste. This project models that trade-off under different weather conditions.</p>
+        <strong>Using simulation to answer a simple but uncertain inventory question.</strong>
+        <p>Prepare too little and potential sales are lost. Prepare too much and unsold ingredients may have little recovery value. This project applies the newsvendor model and Arena simulation to compare inventory policies under December weather conditions.</p>
       </div>
       <div class="hero-stats">
         <div class="hero-stat"><b>9,336</b><span>Weather records</span></div>
@@ -186,8 +187,8 @@
         <span class="section-kicker">01 · The question</span>
         <p class="lead">A lemonade stand sounds straightforward: make drinks, sell them, and hopefully finish the day with a profit. The difficult part is deciding how much to prepare before knowing how many customers will show up.</p>
         <p>Weather is one factor that could influence that decision. A hot afternoon may make a cold drink more appealing, while heavy rain could reduce foot traffic. But weather does not translate directly into a known number of customers. Demand is uncertain, and the business has to make its inventory decision before that uncertainty is resolved.</p>
-        <p>I approached this as an inventory-planning problem. The aim was to estimate daily lemonade demand using historical Singapore weather forecasts, calculate an inventory target using the newsvendor model, and compare the financial outcomes through simulation.</p>
-        <div class="note green"><p><strong>The central question:</strong> Does including temperature alongside weather conditions lead to a better inventory decision and higher simulated daily profit?</p></div>
+        <p>I approached this as a single-period newsvendor problem. The vendor must decide how many cups to prepare before knowing the day's demand. The study focused on December 2024, a month within Singapore's monsoon period, and examined two questions: what order quantity maximises expected daily profit under the modelled weather conditions, and how does including an assumed increase in demand on hot days change the inventory decision and simulated profitability?</p>
+        <div class="note green"><p><strong>The two research questions:</strong> What quantity should the vendor prepare to maximise expected daily profit, and how much does the modelled outcome change when demand is scaled upward on hot days?</p></div>
       </section>
 
       <section id="workflow">
@@ -208,8 +209,8 @@
       <section id="weather">
         <span class="section-kicker">03 · Reading the weather</span>
         <h2>What did December look like?</h2>
-        <p>The original dataset contained 9,336 forecast records and 28 columns for 2024. I focused on the date, forecast issue timestamp, general forecast description, and forecast high and low temperatures. After converting timestamps, removing duplicate issue times and filtering December 2024, I retained 274 forecast updates.</p>
-        <p>Forecasts were not issued at one fixed time every day. The update-count chart showed a concentration around 5 pm. To create one observation per day using a relatively consistent afternoon window, I retained the first available forecast issued between 2 pm and 7 pm. This produced one selected observation for each of the 31 days in December.</p>
+        <p>The historical 24-hour forecast dataset for 2024 was obtained from Singapore's Open Data Portal (data.gov.sg). It contained 9,336 records and 28 fields, including forecast descriptions, temperature, humidity and wind information. I selected the date, forecast issue timestamp, general forecast description, and forecast high and low temperatures. After converting timestamps, removing duplicate issue times and filtering December 2024, 274 forecast updates remained.</p>
+        <p>Forecasts were issued several times a day rather than at one fixed time. The update-count chart showed that updates clustered around 5 pm. To create one observation per day, I retained the earliest available forecast issued between 2 pm and 7 pm. This window included the busiest update period and provided at least one forecast for every date, producing 31 daily observations.</p>
         <h3>Grouping forecasts into three categories</h3>
         <p>For the demand model, I simplified the original forecast descriptions into three broad categories. Thundery showers were treated as bad weather. Light rain, showers and moderate rain were grouped as less favourable weather. The remaining descriptions in the selected sample—including cloudy, windy and partly cloudy—were grouped as okay weather.</p>
         <figure>
@@ -220,11 +221,11 @@
           <div class="bar-row"><span class="bar-label">Okay weather</span><div class="bar-track"><div class="bar-fill" style="width:25.81%"></div></div><span class="bar-value">8 days</span></div>
           <figcaption>Bad weather accounted for 15 of the 31 selected days (48.4%). The categories are modelling groupings based on the forecast text, not official weather-severity classifications.</figcaption>
         </figure>
-        <h3>Adding a temperature indicator</h3>
-        <p>I calculated the midpoint of the forecast high and low temperatures for each selected day. A midpoint of 29°C or above was classified as hot. This threshold was used as a simple indicator for testing whether warmer conditions might increase demand for a cold drink.</p>
+        <h3>Was the day hot?</h3>
+        <p>For each day, I took the forecast high and low temperatures and averaged them to get one representative temperature. This is the midpoint. I then used 29°C as a simple cut-off: days with a midpoint of 29°C or higher were labelled <strong>HOT</strong>, while days below 29°C were labelled <strong>NOT HOT</strong>. This gave the model a consistent way to distinguish warmer days from cooler ones.</p>
         <div class="two-col">
-          <div class="mini-panel"><small>Hot days · midpoint ≥ 29°C</small><strong>21 / 31</strong><p>67.7% of the selected December days.</p></div>
-          <div class="mini-panel"><small>Not hot · midpoint &lt; 29°C</small><strong>10 / 31</strong><p>32.3% of the selected December days.</p></div>
+          <div class="mini-panel"><small>HOT days · midpoint of 29°C or higher</small><strong>21 / 31</strong><p>About 68% of the selected December days.</p></div>
+          <div class="mini-panel"><small>NOT HOT days · midpoint below 29°C</small><strong>10 / 31</strong><p>About 32% of the selected December days.</p></div>
         </div>
       </section>
 
@@ -235,7 +236,7 @@
         <p>Each weather category was represented by a triangular distribution, defined by a minimum, most likely and maximum daily demand. This distribution is useful when a precise historical sales dataset is unavailable but a plausible range and a most-likely value can be specified. For a triangular distribution with minimum <em>a</em>, most likely value <em>m</em> and maximum <em>b</em>, I calculated its mean and variance as follows:</p>
         <div class="formula">μ = (a + m + b) / 3<small>Mean of a triangular demand distribution</small></div>
         <div class="formula">Var(X) = [(a − b)² + (m − a)(m − b)] / 18<small>Variance of a triangular demand distribution</small></div>
-        <p>I then combined the conditional means and second moments using the observed proportions of each weather category. Scenario A used three weather groups; Scenario B used six weather-and-temperature combinations. The overall variance was calculated as E[D²] − (E[D])².</p>
+        <p>Because each weather type can have a different level of demand, I estimated demand separately for each one and then combined the estimates based on how often each type of day appeared in December. Scenario A grouped days by weather alone. Scenario B also separated days by temperature, creating six possible weather-and-temperature combinations. This allowed the model to reflect the actual mix of days in the December data.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Weather category</th><th class="num">Minimum</th><th class="num">Most likely</th><th class="num">Maximum</th></tr></thead>
@@ -246,16 +247,32 @@
             </tbody>
           </table>
         </div>
-        <p>The model then compared two scenarios. Scenario A used weather categories alone. Scenario B added the temperature indicator: when the midpoint was at least 29°C, all three demand parameters were multiplied by 1.25, representing an assumed 25% increase in demand on hot days.</p>
+        <p>To see whether hot days might change the amount of lemonade to prepare, I compared two versions of the model. <strong>Scenario A</strong> used the weather category only to estimate demand. Temperature was recorded, but it did not affect how much lemonade customers were assumed to buy. <strong>Scenario B</strong> used the same weather categories but also adjusted demand on HOT days: the model increased the estimated minimum, most likely and maximum demand by 25%. In other words, it assumed that a hot day could bring more customers or more purchases of cold drinks. This 25% increase is an assumption tested by the simulation, not a measured fact about real customer behaviour.</p>
         <figure>
           <div class="figure-title">Estimated December demand</div>
-          <div class="figure-subtitle">Weighted demand distribution across observed weather and temperature combinations</div>
+          <div class="figure-subtitle">Estimated average daily sales, taking the mix of December weather and temperatures into account</div>
           <div class="two-col">
             <div class="mini-panel"><small>Scenario A · Weather only</small><strong>161.83</strong><p>Estimated average cups per day · SD 100.54</p></div>
             <div class="mini-panel"><small>Scenario B · Weather + heat</small><strong>187.26</strong><p>Estimated average cups per day · SD 116.88</p></div>
           </div>
           <figcaption>Including the hot-day multiplier increased the modelled mean demand by approximately 15.7%. The difference reflects the assumed multiplier, not a measured causal effect of temperature on real sales.</figcaption>
         </figure>
+        <h3>How often did each combination occur?</h3>
+        <p>Looking at the 31 days together, I counted how often each weather category occurred on HOT and NOT HOT days. For example, 12 days had bad weather and were also classified as HOT. These counts helped the simulation reflect the mix of conditions seen in December, rather than treating every type of day as equally likely.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Weather that day</th><th>Temperature category</th><th class="num">Number of days</th></tr></thead>
+            <tbody>
+              <tr><td>Bad weather</td><td>HOT</td><td class="num">12</td></tr>
+              <tr><td>Bad weather</td><td>NOT HOT</td><td class="num">3</td></tr>
+              <tr><td>Less favourable weather</td><td>HOT</td><td class="num">4</td></tr>
+              <tr><td>Less favourable weather</td><td>NOT HOT</td><td class="num">4</td></tr>
+              <tr><td>Okay weather</td><td>HOT</td><td class="num">5</td></tr>
+              <tr><td>Okay weather</td><td>NOT HOT</td><td class="num">3</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The simulation used the share of December days in each row to decide how likely that type of day was. For example, bad weather and HOT conditions appeared together on 12 of the 31 days, so that combination was given a higher chance of occurring than combinations observed on only three days.</p>
       </section>
 
       <section id="economics">
@@ -263,79 +280,82 @@
         <h2>How much does it cost to get the quantity wrong?</h2>
         <p>The next step was to connect demand to the economics of the stand. The newsvendor model balances two opposing costs: the lost contribution from not having enough stock, and the loss from preparing more than customers buy.</p>
         <h3>Estimating the economics per cup</h3>
-        <p>The recipe was based on a lemon iced tea reference. Ingredient and cup costs were estimated from supermarket prices recorded in the project costing work. The selling price was set at the midpoint of a $2.50–$3.80 range.</p>
+        <p>The recipe was based on a lemon iced tea reference. Ingredient and cup costs were estimated from NTUC FairPrice supermarket listings recorded in October 2026. The selling price was set at the midpoint of an S$2.50–S$3.80 range, giving S$3.15 per cup.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Input</th><th class="num">Amount per cup</th></tr></thead>
             <tbody>
-              <tr><td>Sugar</td><td class="num">$0.0230</td></tr>
-              <tr><td>Lemon</td><td class="num">$0.1050</td></tr>
-              <tr><td>Ice</td><td class="num">$0.1070</td></tr>
-              <tr><td>Cup</td><td class="num">$0.0738</td></tr>
-              <tr><td><strong>Total unit cost</strong></td><td class="num"><strong>$0.3088</strong></td></tr>
-              <tr><td>Assumed selling price</td><td class="num">$3.15</td></tr>
-              <tr><td>Assumed salvage value</td><td class="num">$0.0980</td></tr>
+              <tr><td>Sugar</td><td class="num">S$0.0230</td></tr>
+              <tr><td>Lemon</td><td class="num">S$0.1050</td></tr>
+              <tr><td>Ice</td><td class="num">S$0.1070</td></tr>
+              <tr><td>Cup</td><td class="num">S$0.0738</td></tr>
+              <tr><td><strong>Total unit cost</strong></td><td class="num"><strong>S$0.3088</strong></td></tr>
+              <tr><td>Assumed selling price</td><td class="num">S$3.15</td></tr>
+              <tr><td>Assumed salvage value</td><td class="num">S$0.0980</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Salvage value represents the estimated recovery from unused ingredients at the end of the selling period. In this model, ice was assigned no salvage value because it melts. The remaining $0.098 salvage estimate came from the assumed recoverable value of sugar and lemon components.</p>
+        <p>Salvage value represents the estimated recovery from unused ingredients at the end of the selling period. In this model, ice was assigned no salvage value because it melts. The remaining S$0.098 salvage estimate came from the assumed recoverable value of sugar and lemon components.</p>
         <h3>Balancing underage and overage costs</h3>
         <p>The underage cost is the contribution missed when one fewer cup is available than demand requires. The overage cost is the net loss from preparing one extra cup that remains unsold.</p>
         <div class="formula">Critical ratio = (p − c) / (p − s)<small>p = selling price · c = unit cost · s = salvage value</small></div>
-        <p>Using the project's inputs gives a critical ratio of approximately 0.9309. Under the normal approximation used in the notebook, this corresponds to a z-score of approximately 1.4828. The initial analytical quantity estimate is calculated as the mean demand plus the z-score multiplied by the demand standard deviation.</p>
-        <div class="formula">Q = μ + zσ<small>Expected demand + service-level adjustment for demand uncertainty</small></div>
+        <p>Using the project's inputs—selling price p = S$3.15, rounded unit cost c = S$0.309 and salvage value s = S$0.098—gives an underage cost of S$2.841 and an overage cost of S$0.211. The critical ratio is (p − c) / (p − s) = 0.9309. This high ratio indicates that, under the assumed economics, the cost of being one cup short is much greater than the net cost of one cup left over. The corresponding normal z-score is approximately 1.4828.</p>
+        <div class="formula">Q<sub>N</sub> = μ + zσ<small>Normal-approximation benchmark: expected demand + z-score × demand standard deviation</small></div>
         <p>The normal approximation produced initial benchmarks of approximately 310.9 cups (311) for Scenario A and 360.6 cups (361) for Scenario B. These were starting points rather than final answers. The overall demand distribution is a probability-weighted mixture of right-skewed triangular distributions, and the observed weather categories were unevenly represented. That mixture may not be adequately captured by a single normal distribution.</p>
+        <p>The Arena model calculated profit for each simulated day using the number of cups sold, the recovery value of any unsold stock, and the cost of preparing the full order quantity:</p>
+        <div class="formula">Profit = p · min(D, Q) + s · max(Q − D, 0) − cQ<small>D = daily demand · Q = cups prepared · p = selling price · s = salvage value · c = unit cost</small></div>
         <p>I therefore tested order quantities from 200 to 500 cups in increments of 25—13 quantities per scenario, or 26 quantity tests in total. The Arena search identified 325 cups as the best tested quantity for Scenario A and 400 cups for Scenario B. The normal approximation understated these simulation-selected quantities by 14 and 39 cups respectively.</p>
       </section>
 
       <section id="simulation">
         <span class="section-kicker">06 · Testing the scenarios</span>
         <h2>Using simulation to compare the decisions</h2>
-        <p>An analytical quantity is useful for narrowing the search, but simulation allows candidate inventory levels to be compared under repeated demand uncertainty. I tested 13 order quantities, from 200 to 500 cups in increments of 25, for each scenario. Both scenarios showed the same broad pattern: mean profit rose as the order quantity approached the best level, then declined as excess inventory became more likely.</p>
-        <p>In Scenario A, mean profit increased from $365.82 at Q = 200 to a maximum of $418.91 at Q = 325. It was almost unchanged at Q = 350 ($418.80), before declining to $392.83 at Q = 500. In Scenario B, mean profit rose from $395.98 to a maximum of $482.09 at Q = 400, then declined to $469.98 at Q = 500. Scenario B's mean profit was higher at every tested order quantity; the difference ranged from $30.16 at Q = 200 to $77.15 at Q = 500.</p>
+        <p>An analytical quantity is useful for narrowing the search, but simulation allows candidate inventory levels to be compared under repeated demand uncertainty. Each Arena entity represented one simulated operating day. A Create module generated up to 10,000 daily entities; a Decide module assigned each day to one of the six observed weather–temperature branches; and an Assign module sampled demand from the relevant triangular distribution. A further Assign module calculated profit, and a Record module tallied daily profit. Each day was treated independently, so there was no state carried over between days and no warm-up period was required.</p>
+        <p>I tested 13 order quantities, from 200 to 500 cups in increments of 25, for each scenario. Both scenarios showed the same broad pattern: mean profit rose as the order quantity approached the best level, then declined as excess inventory became more likely.</p>
+        <p>In Scenario A, mean profit increased from S$365.82 at Q = 200 to a maximum of S$418.91 at Q = 325. It was almost unchanged at Q = 350 (S$418.80), before declining to S$392.83 at Q = 500. In Scenario B, mean profit rose from S$395.98 to a maximum of S$482.09 at Q = 400, then declined to S$469.98 at Q = 500. Scenario B's mean profit was higher at every tested order quantity; the difference ranged from S$30.16 at Q = 200 to S$77.15 at Q = 500.</p>
         <p>At the best tested quantity in each scenario, the quantity-search stage reported the following Arena results:</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Scenario</th><th class="num">Best tested Q</th><th class="num">Search-stage mean profit</th><th class="num">Half-width</th><th class="num">95% CI</th></tr></thead>
             <tbody>
-              <tr><td>A · Weather only</td><td class="num">325</td><td class="num">$418.91</td><td class="num">$6.03</td><td class="num">$412.88–$424.94</td></tr>
-              <tr><td>B · Weather + heat</td><td class="num">400</td><td class="num">$482.09</td><td class="num">$7.01</td><td class="num">$475.08–$489.10</td></tr>
+              <tr><td>A · Weather only</td><td class="num">325</td><td class="num">S$418.91</td><td class="num">S$6.03</td><td class="num">S$412.88–S$424.94</td></tr>
+              <tr><td>B · Weather + heat</td><td class="num">400</td><td class="num">S$482.09</td><td class="num">S$7.01</td><td class="num">S$475.08–S$489.10</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="footnotes">These figures come from the order-quantity search. They are distinct from the final 30-replication estimates reported in the next section, which were calculated in a separate experiment.</p>
+        <p class="footnotes">These figures come from the initial quantity-search experiment, where each candidate Q was evaluated over 10,000 simulated days. They are distinct from the final 30-replication estimates reported in the next section, which were calculated in a separate experiment at the selected quantities. Small differences between the two sets of mean-profit estimates are therefore expected.</p>
         <p>Some Arena outputs were flagged as “Corr”. One possible explanation noted in the analysis is that, at smaller order quantities, the stand may sell out on many simulated days, producing repeated identical daily profits and affecting the confidence-interval calculation. These flagged outputs should therefore be interpreted with care.</p>
-        <p>For the final comparison, I ran 30 independent replications of 10,000 simulated days at those selected quantities: 325 cups for the weather-only policy and 400 cups for the weather-plus-heat policy. The two Arena models used the same default random-number stream and corresponding six-branch decision structure, synchronising weather draws and other random inputs across the paired replications. This made it possible to compare the scenarios using the difference in profit within each replication.</p>
-        <p>Confidence intervals were calculated across the 30 replications using the t critical value with 29 degrees of freedom (t = 2.0452). As a validity check, the average standard error reported within Arena runs was close to the empirical standard deviation across replications: $3.18 versus $3.35 for Scenario A, and $3.63 versus $3.88 for Scenario B.</p>
+        <p>For the final comparison, I ran 30 independent replications of 10,000 simulated days at those selected quantities: 325 cups for the weather-only policy and 400 cups for the weather-plus-heat policy. The two Arena models used the same default random-number stream (Stream 10, default seed) and corresponding six-branch decision structure, synchronising the weather draws and uniform variates across each pair of replications. This common-random-number setup reduced noise in the comparison between scenarios, allowing the difference in profit to be calculated within each replication.</p>
+        <p>Confidence intervals were calculated across the 30 replications using the t critical value with 29 degrees of freedom (t = 2.0452). As a validity check, the average standard error reported within Arena runs was close to the empirical standard deviation across replications: S$3.18 versus S$3.35 for Scenario A, and S$3.63 versus S$3.88 for Scenario B.</p>
         <div class="note"><p><strong>How to read the intervals:</strong> the 95% confidence interval describes the precision of the estimated mean daily profit across replications. It is not a prediction interval for the profit on any one particular day.</p></div>
       </section>
 
       <section id="results">
         <span class="section-kicker">07 · Results</span>
         <h2>The weather + heat scenario produced higher simulated profit</h2>
-        <p>Across the final 30 paired replications, Scenario B (weather + heat, Q = 400) achieved mean daily profit of $479.21 (95% CI: $477.76–$480.65). Scenario A (weather only, Q = 325) achieved $416.34 (95% CI: $415.09–$417.59). The paired replication analysis estimated that Scenario B generated $62.86 more mean daily profit than Scenario A (95% CI: $62.56–$63.16). This is approximately 15.1% above the Scenario A mean, or $1,948.66 when extended across the 31 days of December.</p>
+        <p>Across the final 30 paired replications, Scenario B (weather + heat, Q = 400) achieved mean daily profit of S$479.21 (95% CI: S$477.76–S$480.65). Scenario A (weather only, Q = 325) achieved S$416.34 (95% CI: S$415.09–S$417.59). The paired replication analysis estimated that Scenario B generated S$62.86 more mean daily profit than Scenario A (95% CI: S$62.56–S$63.16). This is approximately 15.1% above the Scenario A mean, or S$1,948.66 when extended across the 31 days of December.</p>
         <figure>
           <div class="figure-title">Mean simulated daily profit</div>
           <div class="figure-subtitle">Final 30 paired replications</div>
           <div class="profit-chart">
-            <div class="profit-row"><span>Weather only</span><div class="profit-track"><div class="profit-fill" style="width:83.27%"></div></div><span class="profit-value">$416.34</span></div>
-            <div class="profit-row"><span>Weather + heat</span><div class="profit-track"><div class="profit-fill alt" style="width:95.84%"></div></div><span class="profit-value">$479.21</span></div>
+            <div class="profit-row"><span>Weather only</span><div class="profit-track"><div class="profit-fill" style="width:83.27%"></div></div><span class="profit-value">S$416.34</span></div>
+            <div class="profit-row"><span>Weather + heat</span><div class="profit-track"><div class="profit-fill alt" style="width:95.84%"></div></div><span class="profit-value">S$479.21</span></div>
           </div>
-          <figcaption>Bars are scaled to a $500 reference. These are simulated mean profits, not actual lemonade stand earnings.</figcaption>
+          <figcaption>Bars are scaled to a S$500 reference. These are simulated mean profits, not actual lemonade stand earnings.</figcaption>
         </figure>
-        <div class="result-callout"><strong>+$62.86</strong><span>Higher mean daily profit in Scenario B compared with Scenario A. The paired 95% confidence interval for the difference is $62.56–$63.16. Across 31 days, this is equivalent to $1,948.66.</span></div>
+        <div class="result-callout"><strong>+S$62.86</strong><span>Higher mean daily profit in Scenario B compared with Scenario A. The paired 95% confidence interval for the difference is S$62.56–S$63.16. Across 31 days, this is equivalent to S$1,948.66.</span></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Scenario</th><th class="num">Q*</th><th class="num">Mean profit</th><th class="num">95% CI</th></tr></thead>
             <tbody>
-              <tr><td>A · Weather only</td><td class="num">325</td><td class="num">$416.34</td><td class="num">$415.09–$417.59</td></tr>
-              <tr><td>B · Weather + heat</td><td class="num">400</td><td class="num">$479.21</td><td class="num">$477.76–$480.65</td></tr>
-              <tr><td><strong>B − A paired difference</strong></td><td class="num">—</td><td class="num"><strong>+$62.86</strong></td><td class="num">+$62.56–+$63.16</td></tr>
+              <tr><td>A · Weather only</td><td class="num">325</td><td class="num">S$416.34</td><td class="num">S$415.09–S$417.59</td></tr>
+              <tr><td>B · Weather + heat</td><td class="num">400</td><td class="num">S$479.21</td><td class="num">S$477.76–S$480.65</td></tr>
+              <tr><td><strong>B − A paired difference</strong></td><td class="num">—</td><td class="num"><strong>+S$62.86</strong></td><td class="num">+S$62.56–+S$63.16</td></tr>
             </tbody>
           </table>
         </div>
-        <p>The paired difference was calculated from the unrounded profit values within each replication, so it may differ by one cent from subtracting the two rounded scenario means. The result compares two complete inventory policies—weather only at Q = 325 versus weather plus heat at Q = 400. It should not be interpreted as isolating temperature as the sole cause of the profit difference.</p>
-        <p>The model also estimates an underage cost of $2.84 per cup (selling price minus wholesale unit cost). In other words, each additional cup of demand that cannot be served represents approximately $2.84 in lost contribution margin.</p>
+        <p>The paired difference was calculated from the unrounded profit values within each replication, so it may differ by one cent from subtracting the two rounded scenario means. The comparison is between two complete modelled inventory policies—weather only at Q = 325 versus weather plus heat at Q = 400. It does not isolate temperature as the sole cause of the profit difference: the demand assumptions and selected order quantity both differ between scenarios.</p>
+        <p>The model estimates an underage cost of S$2.841 per cup (selling price minus wholesale unit cost), or approximately S$2.84. This is the contribution margin that could have been earned if one additional cup had been available to meet demand; it is not a measured loss from an operating business.</p>
       </section>
 
       <section id="limitations">
@@ -343,35 +363,50 @@
         <h2>What this model can—and cannot—tell us</h2>
         <p>This project is best viewed as a structured decision model rather than a validated sales forecasting system. Several assumptions matter to the final result:</p>
         <div class="note rust"><p><strong>Demand ranges are assumed.</strong> The triangular distributions were selected because comparable daily sales data could not be established from a credible source. Different minimum, most-likely and maximum values could materially change the optimal quantity and profit.</p></div>
-        <p><strong>The hot-day uplift is assumed.</strong> The 25% multiplier is a scenario assumption. The project does not have observed lemonade sales linked to weather, so the model cannot estimate the actual causal effect of temperature.</p>
+        <p><strong>The hot-day uplift is assumed.</strong> The 1.25 multiplier is a scenario assumption. The project does not have observed lemonade sales linked to weather, so the model cannot estimate the actual causal effect of temperature or establish that hot weather raises real sales by 25%.</p>
         <p><strong>The weather sample is one month.</strong> December 2024 provides 31 selected daily observations. It is not enough to represent all seasonal patterns or the full range of Singapore weather throughout the year.</p>
         <p><strong>Forecast categories are simplified.</strong> Grouping different forecast descriptions into three categories makes the model manageable, but it loses detail. The afternoon forecast is also only a proxy for conditions over the entire selling day.</p>
         <p><strong>The demand model has not been calibrated against observed sales.</strong> The quantity search tested 200–500 cups in increments of 25 and selected 325 and 400 cups as the best tested quantities in the two scenarios. However, because the demand inputs are assumed, these should be interpreted as optimal quantities within the model rather than proven real-world inventory targets.</p>
         <p><strong>No goodness-of-fit test was possible.</strong> A goodness-of-fit test would normally assess whether an assumed probability distribution is consistent with observed demand data. Since no empirical lemonade sales observations were available, the triangular distributions could not be validated this way.</p>
-        <p>These limitations do not make the exercise unhelpful. They identify what additional evidence would make the model stronger: actual sales by day, location and time; a longer weather history; better estimates of ingredient waste; and a documented search over inventory quantities.</p>
+        <p>These limitations do not make the exercise unhelpful. They identify what additional evidence would make the model stronger: actual sales by day, location and time; weather-linked sales observations; better estimates of ingredient waste; and sensitivity analysis across alternative heat multipliers (for example, 1.1 to 1.5). Extending the model to other months would also help determine whether the inventory recommendations change across the year.</p>
       </section>
 
       <section id="conclusion">
         <span class="section-kicker">09 · Conclusion</span>
         <h2>A small inventory decision connects data to operations</h2>
         <p>This project brought together data preparation, exploratory analysis, probability distributions, inventory theory and discrete-event simulation to examine a practical business question. Historical weather forecasts were transformed into daily categories, those categories informed a demand model, and the resulting uncertainty was used to compare two inventory strategies.</p>
-        <p>Under the assumed demand distributions and 25% hot-day multiplier, the weather-plus-heat scenario selected 400 cups and produced $62.86 more mean daily profit than the weather-only scenario at 325 cups in the final paired simulation. Extending that estimated daily difference across the 31 days of December gives $1,948.66. These results suggest that a weather-only inventory policy could leave the stand understocked relative to the modelled hot-day demand scenario. The estimated contribution missed for each cup of unmet demand was $2.84.</p>
+        <p>Under the assumed demand distributions and 25% hot-day multiplier, the weather-plus-heat scenario selected 400 cups and produced S$62.86 more mean daily profit than the weather-only scenario at 325 cups in the final paired simulation. Extending that estimated daily difference across the 31 days of December gives S$1,948.66. Within the model, the weather-only inventory policy produced a lower mean profit than the weather-plus-heat policy at its selected order quantity. The estimated contribution missed for each cup of unmet demand was S$2.84.</p>
         <p>The result should not be read as proof that hot weather increases real lemonade sales by 25%. It shows that, under the project's assumptions, incorporating the heat scenario and increasing the order quantity performed better in Arena. The broader value of the project is the decision-making process: making assumptions explicit, quantifying the cost of ordering too much or too little, and testing inventory choices before committing resources.</p>
         <p>The next step would be to replace assumed demand ranges with real sales observations and test whether the apparent benefit of temperature remains when the model is calibrated against actual customer behaviour.</p>
         <div class="refs">
-          <h3>Project references</h3>
+          <h3>Selected references and data sources</h3>
           <ul>
-            <li>National Environment Agency. (2025). <em>Historical 24-hour weather forecast (2024)</em> [Data set]. data.gov.sg. <a href="https://data.gov.sg/datasets/d_0e3254694f5c7eaf77478e5fbd580f64/view" target="_blank" rel="noopener">https://data.gov.sg/datasets/d_0e3254694f5c7eaf77478e5fbd580f64/view</a></li>
-            <li><a href="https://www.acouplecooks.com/lemon-iced-tea/" target="_blank" rel="noopener">A Couple Cooks: Lemon Iced Tea</a> — recipe reference noted in the project.</li>
+            <li>National Environment Agency. (2025). <em>Historical 24-hour weather forecast (2024)</em> [Data set]. data.gov.sg. <a href="https://data.gov.sg/datasets/d_0e3254694f5c7eaf77478e5fbd580f64/view" target="_blank" rel="noopener">Open dataset</a>.</li>
+            <li>National Environment Agency. (2026, March 23). <em>Singapore records wettest ever March and hottest ever June and November in 2025</em>. <a href="https://www.nea.gov.sg/media/news-and-advisory/spore-records-wettest-ever-march-and-hottest-ever-june-and-november-in-2025" target="_blank" rel="noopener">Read the press release</a>.</li>
+            <li>Banks, D. (2022). <em>Statistics 211 Exercise 1: The mean and variance of a triangular distribution</em>. Duke University, Department of Statistical Science. <a href="https://www2.stat.duke.edu/~banks/211-keys.dir/Exercise1.pdf" target="_blank" rel="noopener">Course handout</a>.</li>
+            <li>Dai, W. (2024, November 1). <em>Kopi-O-Kosong to iced Milo: Cheapest to most expensive Singaporean morning drinks and what it might say about you</em>. DollarsAndSense. <a href="https://dollarsandsense.sg/kopi-o-kosong-iced-milo-cheapest-to-most-expensive-singaporean-morning-drinks/" target="_blank" rel="noopener">Article</a>.</li>
+            <li>The Dojo Business Team. (2025, June 16). <em>How many cups of coffee does a coffee shop sell per day?</em> BusinessDojo. <a href="https://dojobusiness.com/blogs/news/cups-per-day-coffee-shop" target="_blank" rel="noopener">Article</a>.</li>
+            <li>Osbourne, H. (2023, August 11). <em>How many takeaway coffee cups can a café use in a day?</em> MTPak Coffee. <a href="https://mtpak.coffee/2023/08/takeaway-coffee-cups-how-cafes-used-a-day/" target="_blank" rel="noopener">Article</a>.</li>
+            <li>Fu, H., Dan, B., &amp; Sun, X. (2014). Joint optimal pricing and ordering decisions for seasonal products with weather-sensitive demand. <em>Discrete Dynamics in Nature and Society, 2014</em>. <a href="https://doi.org/10.1155/2014/105098" target="_blank" rel="noopener">https://doi.org/10.1155/2014/105098</a>.</li>
+            <li>Bensoussan, A., Çakanyildirim, M., &amp; Sethi, S. P. (2009). Censored newsvendor model revisited with unnormalized probabilities. <em>Journal of Industrial and Management Optimization, 5</em>(2), 391–402. <a href="https://doi.org/10.3934/jimo.2009.5.391" target="_blank" rel="noopener">https://doi.org/10.3934/jimo.2009.5.391</a>.</li>
+            <li>Goldsman, D. (2026a, 2026b). Modules 2 and 8: Probability/statistics primers and input data analysis [Course slides]. ISYE 6644: Simulation and Modeling for Engineering and Science, Georgia Institute of Technology.</li>
+            <li>Kwak, S. G., &amp; Kim, J. H. (2017). Central limit theorem: The cornerstone of modern statistics. <em>Korean Journal of Anesthesiology, 70</em>(2), 144–156. <a href="https://doi.org/10.4097/kjae.2017.70.2.144" target="_blank" rel="noopener">https://doi.org/10.4097/kjae.2017.70.2.144</a>.</li>
+            <li>Isken, M. W. (2025). Spreadsheet modeling and wrangling with Python. <em>INFORMS Transactions on Education, 25</em>(2), 152–168. <a href="https://doi.org/10.1287/ited.2023.0047" target="_blank" rel="noopener">https://doi.org/10.1287/ited.2023.0047</a>.</li>
+            <li>Keleş, B., Gómez-Acevedo, P., &amp; Shaikh, N. I. (2018). The impact of systematic changes in weather on the supply and demand of beverages. <em>International Journal of Production Economics, 195</em>, 186–197. <a href="https://doi.org/10.1016/j.ijpe.2017.08.002" target="_blank" rel="noopener">https://doi.org/10.1016/j.ijpe.2017.08.002</a>.</li>
+            <li>Law, A. M. (2015). <em>Simulation modeling and analysis</em> (5th ed., pp. 304–305). McGraw-Hill Education.</li>
+            <li>Myers, B. (2026). <em>Week 9: Supply chain, short term decisions</em> [Lecture slides]. MGT 6201, Georgia Institute of Technology.</li>
+            <li>NTUC FairPrice. (2026a–2026d). Retail price references used for ice, sugar, lemons and disposable cups: <a href="https://www.fairprice.com.sg/product/10604895" target="_blank" rel="noopener">ice</a>, <a href="https://www.fairprice.com.sg/product/fairprice-pure-cane-sugar-fine-grain-1kg-13179115" target="_blank" rel="noopener">sugar</a>, <a href="https://www.fairprice.com.sg/product/freshco-lemons-fresh" target="_blank" rel="noopener">lemons</a>, and <a href="https://www.fairprice.com.sg/product/homeproud-disposable-cups-white-40-per-pack-41129" target="_blank" rel="noopener">disposable cups</a>. FairPrice Online, accessed October 2026.</li>
+            <li>Overhiser, S. (2022, March 31). <em>Lemon iced tea</em>. A Couple Cooks. <a href="https://www.acouplecooks.com/lemon-iced-tea/" target="_blank" rel="noopener">Recipe reference</a>.</li>
+            <li>Schafer, B. A., Bee, S., &amp; Garnsey, M. (2018). The Lemonade Stand: An elementary case for introducing data analytics. <em>AIS Educator Journal, 13</em>(1), 29–43. <a href="https://doi.org/10.3194/1935-8156-13.1.29" target="_blank" rel="noopener">https://doi.org/10.3194/1935-8156-13.1.29</a>.</li>
           </ul>
+          <p class="footnotes">All monetary inputs and simulated profit figures are expressed in Singapore dollars (S$). This article is a simplified project summary; the academic report contains the full appendices and reference list.</p>
         </div>
-        <p style="margin-top:30px"><span class="pill">Python</span><span class="pill">pandas</span><span class="pill">NumPy</span><span class="pill">Seaborn</span><span class="pill">Arena</span><span class="pill">Inventory optimisation</span><span class="pill">Simulation</span></p>
       </section>
     </article>
   </main>
 
   <footer>
-    <div class="footer-inner"><span>© 2026 Alvin Lim · Lemonade stand inventory project</span><span><a href="https://github.com/alvinhh01/lemonadestandproject" target="_blank" rel="noopener">View source repository ↗</a></span></div>
+    <div class="footer-inner"><span>Alvin Lim Huan Hao</span><span><a href="https://github.com/alvinhh01/lemonadestandproject" target="_blank" rel="noopener">View source repository ↗</a></span></div>
   </footer>
 </body>
 </html>
