@@ -281,42 +281,44 @@
         <div class="formula">Critical ratio = (p − c) / (p − s)<small>p = selling price · c = unit cost · s = salvage value</small></div>
         <p>Using the project's inputs gives a critical ratio of approximately 0.9309. Under the normal approximation used in the notebook, this corresponds to a z-score of approximately 1.4828. The initial analytical quantity estimate is calculated as the mean demand plus the z-score multiplied by the demand standard deviation.</p>
         <div class="formula">Q = μ + zσ<small>Expected demand + service-level adjustment for demand uncertainty</small></div>
-        <p>This calculation produced normal-approximation benchmarks of approximately 311 cups for Scenario A and 361 cups for Scenario B. The final quantities used in the reported simulation comparison were 335 and 400 cups respectively; the submission does not show the complete search or adjustment used to move from the analytical benchmarks to those final candidate quantities.</p>
+        <p>The normal approximation produced initial benchmarks of approximately 310.9 cups (311) for Scenario A and 360.6 cups (361) for Scenario B. These were starting points rather than final answers. I tested order quantities from 200 to 500 cups in increments of 25—13 quantities per scenario, or 26 quantity tests in total. The simulation search identified 325 cups as the best tested quantity for Scenario A and 400 cups for Scenario B. The analytical approximation therefore understated the simulation-selected quantities by 14 and 39 cups respectively.</p>
       </section>
 
       <section id="simulation">
         <span class="section-kicker">06 · Testing the scenarios</span>
         <h2>Using simulation to compare the decisions</h2>
-        <p>An analytical quantity is useful, but a simulation makes it possible to compare the financial outcomes under repeated demand uncertainty. I evaluated the two scenarios using Arena output, with 30 independent replications of 10,000 simulated days for each scenario.</p>
-        <p>The reported final comparison used 335 cups for the weather-only scenario and 400 cups for the weather-plus-heat scenario. Daily profit was extracted from the replication output and summarised across the 30 replications. I then calculated confidence intervals to quantify uncertainty around the mean profit estimates.</p>
+        <p>An analytical quantity is useful for narrowing the search, but simulation allows candidate inventory levels to be compared under repeated demand uncertainty. I tested 13 order quantities, from 200 to 500 cups in increments of 25, for each scenario. The profit curves rose as the order quantity approached the best level and then declined as excess inventory became more likely. The highest tested profit occurred at 325 cups in Scenario A and 400 cups in Scenario B.</p>
+        <p>For the final comparison, I ran 30 independent replications of 10,000 simulated days at those selected quantities: 325 cups for the weather-only policy and 400 cups for the weather-plus-heat policy. The two Arena models used the same default random-number stream and corresponding six-branch decision structure, synchronising weather draws and other random inputs across the paired replications. This made it possible to compare the scenarios using the difference in profit within each replication.</p>
+        <p>Confidence intervals were calculated across the 30 replications using the t critical value with 29 degrees of freedom. As a validity check, the average standard error reported within Arena runs was close to the empirical standard deviation across replications: $3.18 versus $3.35 for Scenario A, and $3.63 versus $3.88 for Scenario B.</p>
         <div class="note"><p><strong>How to read the intervals:</strong> the 95% confidence interval describes the precision of the estimated mean daily profit across replications. It is not a prediction interval for the profit on any one particular day.</p></div>
       </section>
 
       <section id="results">
         <span class="section-kicker">07 · Results</span>
-        <h2>Including temperature produced the higher simulated profit</h2>
-        <p>The weather-plus-heat scenario produced a mean daily profit of $479.20, compared with $471.89 for the weather-only scenario. That is a simulated improvement of $7.31 per day, or around 1.5%, under the assumptions and candidate quantities used in this model.</p>
+        <h2>Including the hot-day demand adjustment increased simulated profit</h2>
+        <p>Across the final 30 paired replications, Scenario B (weather + heat, Q = 400) achieved mean daily profit of $479.21 (95% CI: $477.76–$480.65). Scenario A (weather only, Q = 325) achieved $416.34 (95% CI: $415.09–$417.59). The paired replication analysis estimated that Scenario B generated $62.86 more mean daily profit than Scenario A (95% CI: $62.56–$63.16). This is approximately 15.1% above the Scenario A mean, or $1,948.66 when extended across the 31 days of December.</p>
         <figure>
           <div class="figure-title">Mean simulated daily profit</div>
-          <div class="figure-subtitle">Dollars as reported in the project · 30 replications per scenario</div>
+          <div class="figure-subtitle">Dollars as reported in the project · final 30 paired replications</div>
           <div class="profit-chart">
-            <div class="profit-row"><span>Weather only</span><div class="profit-track"><div class="profit-fill" style="width:94.38%"></div></div><span class="profit-value">$471.89</span></div>
-            <div class="profit-row"><span>Weather + heat</span><div class="profit-track"><div class="profit-fill alt" style="width:95.84%"></div></div><span class="profit-value">$479.20</span></div>
+            <div class="profit-row"><span>Weather only</span><div class="profit-track"><div class="profit-fill" style="width:83.27%"></div></div><span class="profit-value">$416.34</span></div>
+            <div class="profit-row"><span>Weather + heat</span><div class="profit-track"><div class="profit-fill alt" style="width:95.84%"></div></div><span class="profit-value">$479.21</span></div>
           </div>
-          <figcaption>Bars are scaled to a $500 reference, so the visual difference is intentionally modest. These are simulated mean profits, not actual lemonade stand earnings.</figcaption>
+          <figcaption>Bars are scaled to a $500 reference. These are simulated mean profits, not actual lemonade stand earnings.</figcaption>
         </figure>
-        <div class="result-callout"><strong>+$7.31</strong><span>Higher mean daily profit in Scenario B compared with Scenario A. The paired 95% confidence interval for the difference is approximately +$7.07 to +$7.55.</span></div>
+        <div class="result-callout"><strong>+$62.86</strong><span>Higher mean daily profit in Scenario B compared with Scenario A. The paired 95% confidence interval for the difference is $62.56–$63.16. Across 31 days, this is equivalent to $1,948.66.</span></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Scenario</th><th class="num">Q*</th><th class="num">Mean profit</th><th class="num">95% CI</th></tr></thead>
             <tbody>
-              <tr><td>A · Weather only</td><td class="num">335</td><td class="num">$471.89</td><td class="num">$470.58–$473.21</td></tr>
-              <tr><td>B · Weather + heat</td><td class="num">400</td><td class="num">$479.20</td><td class="num">$477.76–$480.65</td></tr>
-              <tr><td><strong>B − A difference</strong></td><td class="num">—</td><td class="num"><strong>+$7.31</strong></td><td class="num">+$7.07–+$7.55</td></tr>
+              <tr><td>A · Weather only</td><td class="num">325</td><td class="num">$416.34</td><td class="num">$415.09–$417.59</td></tr>
+              <tr><td>B · Weather + heat</td><td class="num">400</td><td class="num">$479.21</td><td class="num">$477.76–$480.65</td></tr>
+              <tr><td><strong>B − A paired difference</strong></td><td class="num">—</td><td class="num"><strong>+$62.86</strong></td><td class="num">+$62.56–+$63.16</td></tr>
             </tbody>
           </table>
         </div>
-        <p>The confidence interval for the difference is above zero, suggesting that the higher mean profit in Scenario B was not simply due to random variation across the reported replications. The conclusion is specific to this model: it shows that the heat-adjusted assumptions performed better in the simulation, not that a 25% increase in real-world demand has been established.</p>
+        <p>The paired difference was calculated from the unrounded profit values within each replication, so it may differ by one cent from subtracting the two rounded scenario means. The result compares two complete inventory policies—weather only at Q = 325 versus weather plus heat at Q = 400—rather than isolating temperature as the sole cause of the profit difference.</p>
+        <p>The model also estimates an underage cost of $2.84 per cup (selling price minus wholesale unit cost). In other words, each additional cup of demand that cannot be served represents approximately $2.84 in lost contribution margin.</p>
       </section>
 
       <section id="limitations">
@@ -327,7 +329,8 @@
         <p><strong>The hot-day uplift is assumed.</strong> The 25% multiplier is a scenario assumption. The project does not have observed lemonade sales linked to weather, so the model cannot estimate the actual causal effect of temperature.</p>
         <p><strong>The weather sample is one month.</strong> December 2024 provides 31 selected daily observations. It is not enough to represent all seasonal patterns or the full range of Singapore weather throughout the year.</p>
         <p><strong>Forecast categories are simplified.</strong> Grouping different forecast descriptions into three categories makes the model manageable, but it loses detail. The afternoon forecast is also only a proxy for conditions over the entire selling day.</p>
-        <p><strong>The final quantity selection needs more documentation.</strong> The notebook calculates normal-approximation benchmarks of about 311 and 361 cups, while the simulation summary reports 335 and 400 cups. The steps used to select the final quantities are not fully shown in the submitted material.</p>
+        <p><strong>The demand model has not been calibrated against observed sales.</strong> The quantity search tested 200–500 cups in increments of 25 and selected 325 and 400 cups as the best tested quantities in the two scenarios. However, because the demand inputs are assumed, these should be interpreted as optimal quantities within the model rather than proven real-world inventory targets.</p>
+        <p><strong>No goodness-of-fit test was possible.</strong> A goodness-of-fit test would normally assess whether an assumed probability distribution is consistent with observed demand data. Since no empirical lemonade sales observations were available, the triangular distributions could not be validated this way.</p>
         <p>These limitations do not make the exercise unhelpful. They identify what additional evidence would make the model stronger: actual sales by day, location and time; a longer weather history; better estimates of ingredient waste; and a documented search over inventory quantities.</p>
       </section>
 
@@ -335,7 +338,8 @@
         <span class="section-kicker">09 · Conclusion</span>
         <h2>A small inventory decision connects data to operations</h2>
         <p>This project brought together data preparation, exploratory analysis, probability distributions, inventory theory and discrete-event simulation to examine a practical business question. Historical weather forecasts were transformed into daily categories, those categories informed a demand model, and the resulting uncertainty was used to compare two inventory strategies.</p>
-        <p>Under the assumptions used, the scenario that included a hot-day demand uplift produced a higher simulated mean daily profit and a larger inventory target. The more important takeaway is the decision-making process: even a simple business can benefit from making its assumptions explicit, quantifying the cost of ordering too much or too little, and testing decisions before committing resources.</p>
+        <p>Under the assumed demand distributions and 25% hot-day multiplier, the weather-plus-heat policy selected 400 cups and produced $62.86 more mean daily profit than the weather-only policy at 325 cups in the final paired simulation. The estimated difference across December was $1,948.66. These results suggest that ignoring the modelled hot-day demand uplift could leave the stand understocked and miss sales, with an estimated lost contribution of $2.84 for each cup of unmet demand.</p>
+        <p>The result should not be read as proof that hot weather increases real lemonade sales by 25%. It shows that, under the project's assumptions, incorporating the heat scenario and increasing the order quantity performed better in Arena. The broader value of the project is the decision-making process: making assumptions explicit, quantifying the cost of ordering too much or too little, and testing inventory choices before committing resources.</p>
         <p>The next step would be to replace assumed demand ranges with real sales observations and test whether the apparent benefit of temperature remains when the model is calibrated against actual customer behaviour.</p>
         <div class="refs">
           <h3>Project references</h3>
