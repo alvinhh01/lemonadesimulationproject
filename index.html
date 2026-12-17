@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A data analytics and simulation project exploring how Singapore weather conditions can inform daily lemonade inventory decisions.">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>How Much Lemonade Should You Prepare? | Alvin Lim</title>
+  <style>
+    :root {
+      --paper: #f7f4ed;
+      --paper-2: #fffdf8;
+      --ink: #202a28;
+      --muted: #65716c;
+      --line: #deded4;
+      --green: #315c4b;
+      --green-soft: #e6eee7;
+      --yellow: #e7b84a;
+      --yellow-soft: #f8efd6;
+      --rust: #b65e43;
+      --rust-soft: #f4e7e0;
+      --shadow: 0 16px 45px rgba(35, 43, 38, .07);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.68; }
+    a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: #173d30; }
+    .topbar { border-bottom: 1px solid var(--line); background: rgba(247,244,237,.92); }
+    .topbar-inner { max-width: 1160px; margin: auto; padding: 17px 28px; display: flex; justify-content: space-between; gap: 18px; align-items: center; }
+    .brand { font-weight: 800; letter-spacing: .11em; font-size: .76rem; text-transform: uppercase; color: var(--green); text-decoration: none; }
+    .top-links { display: flex; gap: 22px; flex-wrap: wrap; font-size: .82rem; }
+    .top-links a { color: var(--muted); text-decoration: none; }
+    .top-links a:hover { color: var(--green); }
+    .hero { max-width: 1160px; margin: 0 auto; padding: 76px 28px 58px; }
+    .eyebrow { color: var(--rust); font-size: .74rem; letter-spacing: .15em; text-transform: uppercase; font-weight: 800; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.14; letter-spacing: -.025em; }
+    h1 { max-width: 850px; font-size: clamp(2.8rem, 7vw, 5.7rem); margin: 18px 0 20px; }
+    .dek { max-width: 760px; color: #47544e; font-family: var(--serif); font-size: clamp(1.2rem, 2.2vw, 1.55rem); line-height: 1.5; }
+    .byline { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .82rem; margin-top: 28px; }
+    .byline .dot { width: 5px; height: 5px; background: var(--yellow); border-radius: 50%; }
+    .hero-panel { margin-top: 42px; background: var(--green); color: #fffdf8; border-radius: 8px; padding: 26px 30px; display: grid; grid-template-columns: 1.1fr 2fr; gap: 30px; box-shadow: var(--shadow); }
+    .hero-panel p { margin: 0; color: rgba(255,253,248,.77); font-size: .88rem; }
+    .hero-panel strong { display: block; color: #fff; font-family: var(--serif); font-size: 1.48rem; font-weight: 500; line-height: 1.25; margin-bottom: 7px; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; align-content: center; }
+    .hero-stat { border-left: 1px solid rgba(255,255,255,.25); padding-left: 18px; }
+    .hero-stat b { display: block; font-family: var(--serif); font-size: 1.85rem; font-weight: 500; line-height: 1.2; }
+    .hero-stat span { color: rgba(255,253,248,.72); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
+    .layout { max-width: 1160px; margin: 0 auto; padding: 0 28px 90px; display: grid; grid-template-columns: 215px minmax(0, 760px); gap: 62px; align-items: start; }
+    .toc { position: sticky; top: 24px; padding-top: 13px; }
+    .toc-title { color: var(--muted); letter-spacing: .13em; font-size: .68rem; text-transform: uppercase; font-weight: 800; margin-bottom: 15px; }
+    .toc a { display: block; color: #64716b; text-decoration: none; font-size: .82rem; padding: 7px 0 7px 12px; border-left: 1px solid var(--line); }
+    .toc a:hover { color: var(--green); border-color: var(--green); }
+    article { min-width: 0; }
+    article p { color: #3d4943; margin: 0 0 18px; }
+    article h2 { font-size: clamp(2rem, 4vw, 2.75rem); margin: 64px 0 18px; padding-top: 12px; }
+    article h3 { font-size: 1.45rem; margin: 31px 0 12px; }
+    .section-kicker { display: block; color: var(--rust); font-family: var(--sans); font-size: .7rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; margin-bottom: 10px; }
+    .lead { font-family: var(--serif); font-size: 1.25rem; line-height: 1.55; color: #34423b; }
+    .note { margin: 26px 0; padding: 20px 23px; border-left: 3px solid var(--yellow); background: var(--yellow-soft); color: #51452a; border-radius: 0 6px 6px 0; }
+    .note p { color: inherit; margin: 0; }
+    .note.green { background: var(--green-soft); border-color: var(--green); color: #294337; }
+    .note.rust { background: var(--rust-soft); border-color: var(--rust); color: #633c2e; }
+    .workflow { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 28px 0 36px; }
+    .step { background: var(--paper-2); border: 1px solid var(--line); border-radius: 7px; padding: 17px 17px 18px; min-height: 145px; }
+    .step-num { color: var(--rust); font-size: .7rem; letter-spacing: .12em; font-weight: 800; }
+    .step b { display: block; font-family: var(--serif); font-size: 1.12rem; line-height: 1.25; margin: 9px 0 7px; font-weight: 500; }
+    .step span { color: var(--muted); font-size: .78rem; line-height: 1.45; display: block; }
+    figure { margin: 30px 0 36px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 8px; padding: 23px 24px 19px; box-shadow: 0 8px 22px rgba(35,43,38,.035); }
+    figcaption { color: var(--muted); font-size: .78rem; margin-top: 16px; }
+    .figure-title { font-family: var(--serif); font-size: 1.25rem; margin-bottom: 5px; }
+    .figure-subtitle { color: var(--muted); font-size: .78rem; margin-bottom: 22px; }
+    .bar-row { display: grid; grid-template-columns: 130px minmax(80px,1fr) 55px; gap: 12px; align-items: center; margin: 13px 0; font-size: .82rem; }
+    .bar-label { color: #44514a; }
+    .bar-track { height: 14px; border-radius: 2px; background: #ecebe3; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 2px; background: var(--green); }
+    .bar-fill.yellow { background: var(--yellow); }
+    .bar-fill.rust { background: var(--rust); }
+    .bar-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .mini-panel { background: var(--paper-2); border: 1px solid var(--line); border-radius: 7px; padding: 18px; }
+    .mini-panel small { display: block; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-size: .67rem; font-weight: 800; }
+    .mini-panel strong { display: block; font-family: var(--serif); font-size: 2rem; font-weight: 500; margin: 6px 0 2px; }
+    .mini-panel p { font-size: .8rem; margin: 0; color: var(--muted); }
+    .table-wrap { overflow-x: auto; margin: 24px 0 28px; }
+    table { border-collapse: collapse; width: 100%; font-size: .84rem; background: var(--paper-2); }
+    th, td { text-align: left; padding: 12px 13px; border-bottom: 1px solid var(--line); }
+    th { background: #efeee6; color: #46524b; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .formula { margin: 22px 0; background: #263b33; color: #fffdf8; padding: 22px 24px; border-radius: 7px; text-align: center; font-family: var(--serif); font-size: clamp(1.25rem,3vw,1.75rem); }
+    .formula small { display: block; font-family: var(--sans); color: rgba(255,255,255,.68); font-size: .72rem; margin-top: 9px; letter-spacing: .04em; }
+    .profit-chart { display: grid; gap: 18px; }
+    .profit-row { display: grid; grid-template-columns: 125px 1fr 75px; gap: 12px; align-items: center; font-size: .82rem; }
+    .profit-track { height: 24px; background: #ecebe3; border-radius: 3px; overflow: hidden; }
+    .profit-fill { height: 100%; background: var(--green); }
+    .profit-fill.alt { background: #b9a052; }
+    .profit-value { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .result-callout { display: flex; align-items: baseline; gap: 15px; margin: 22px 0; padding: 18px 20px; background: var(--green-soft); border-radius: 7px; }
+    .result-callout strong { color: var(--green); font-family: var(--serif); font-size: 2.3rem; font-weight: 500; white-space: nowrap; }
+    .result-callout span { color: #40554a; font-size: .88rem; }
+    .footnotes { color: var(--muted); font-size: .78rem; }
+    .refs { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 36px; }
+    .refs li { margin: 8px 0; color: var(--muted); font-size: .82rem; }
+    footer { border-top: 1px solid var(--line); padding: 30px 28px 45px; color: var(--muted); font-size: .78rem; }
+    .footer-inner { max-width: 1160px; margin: auto; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .pill { display: inline-block; border: 1px solid var(--line); border-radius: 100px; padding: 5px 10px; color: var(--muted); font-size: .7rem; margin: 0 5px 5px 0; }
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: 1fr; gap: 20px; }
+      .toc { position: static; display: flex; gap: 8px 15px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--line); }
+      .toc-title { width: 100%; margin: 0; }
+      .toc a { padding: 0; border: 0; }
+      .hero-panel { grid-template-columns: 1fr; }
+      .hero-stats { margin-top: 4px; }
+    }
+    @media (max-width: 600px) {
+      .topbar-inner { padding: 14px 18px; }
+      .top-links { gap: 12px; }
+      .hero { padding: 52px 20px 40px; }
+      .layout { padding: 0 20px 65px; }
+      .hero-stats { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+      .hero-stat { padding-left: 10px; }
+      .hero-stat b { font-size: 1.4rem; }
+      .hero-stat span { font-size: .6rem; }
+      .hero-panel { padding: 22px; }
+      .workflow { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      figure { padding: 18px 15px; }
+      .bar-row { grid-template-columns: 105px minmax(50px,1fr) 45px; gap: 8px; font-size: .75rem; }
+      .profit-row { grid-template-columns: 95px 1fr 65px; gap: 8px; font-size: .75rem; }
+      .result-callout { display: block; }
+      .result-callout strong { display: block; }
+      article h2 { margin-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">Alvin Lim · Project Notes</a>
+      <nav class="top-links" aria-label="Main navigation">
+        <a href="#workflow">Workflow</a>
+        <a href="#results">Results</a>
+        <a href="#limitations">Limitations</a>
+        <a href="https://github.com/alvinhh01/lemonadestandproject" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="top" class="hero">
+    <div class="eyebrow">Data analytics · Inventory optimisation · Simulation</div>
+    <h1>How much lemonade should you prepare?</h1>
+    <p class="dek">Using Singapore weather forecasts, probability models and simulation to explore how a small drinks business could make better daily inventory decisions.</p>
+    <div class="byline"><span>By Alvin Lim</span><span class="dot"></span><span>December 2026</span><span class="dot"></span><span>Approx. 7 min read</span></div>
+    <div class="hero-panel">
+      <div>
+        <strong>A simple question with a surprisingly difficult answer.</strong>
+        <p>Prepare too little and potential sales are lost. Prepare too much and ingredients may go to waste. This project models that trade-off under different weather conditions.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>9,336</b><span>Weather records</span></div>
+        <div class="hero-stat"><b>31</b><span>December days</span></div>
+        <div class="hero-stat"><b>2</b><span>Demand scenarios</span></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="layout">
+    <aside class="toc" aria-label="Table of contents">
+      <div class="toc-title">In this article</div>
+      <a href="#question">The question</a>
+      <a href="#workflow">The workflow</a>
+      <a href="#weather">Reading the weather</a>
+      <a href="#demand">Turning weather into demand</a>
+      <a href="#economics">The inventory trade-off</a>
+      <a href="#simulation">Testing the scenarios</a>
+      <a href="#results">What the results show</a>
+      <a href="#limitations">Assumptions & limits</a>
+      <a href="#conclusion">Conclusion</a>
+    </aside>
+
+    <article>
+      <section id="question">
+        <span class="section-kicker">01 · The question</span>
+        <p class="lead">A lemonade stand sounds straightforward: make drinks, sell them, and hopefully finish the day with a profit. The difficult part is deciding how much to prepare before knowing how many customers will show up.</p>
+        <p>Weather is one factor that could influence that decision. A hot afternoon may make a cold drink more appealing, while heavy rain could reduce foot traffic. But weather does not translate directly into a known number of customers. Demand is uncertain, and the business has to make its inventory decision before that uncertainty is resolved.</p>
+        <p>I approached this as an inventory-planning problem. The aim was to estimate daily lemonade demand using historical Singapore weather forecasts, calculate an inventory target using the newsvendor model, and compare the financial outcomes through simulation.</p>
+        <div class="note green"><p><strong>The central question:</strong> Does including temperature alongside weather conditions lead to a better inventory decision and higher simulated daily profit?</p></div>
+      </section>
+
+      <section id="workflow">
+        <span class="section-kicker">02 · Project workflow</span>
+        <h2>From weather data to an inventory decision</h2>
+        <p>Rather than treat this as a forecasting exercise alone, I linked several steps together. Historical weather observations informed the probabilities of different conditions; those probabilities fed a demand model; and the demand model became an input to inventory optimisation and simulation.</p>
+        <div class="workflow" aria-label="Project workflow">
+          <div class="step"><span class="step-num">STEP 01</span><b>Prepare the data</b><span>Load, select, deduplicate and filter historical forecast records.</span></div>
+          <div class="step"><span class="step-num">STEP 02</span><b>Classify conditions</b><span>Group forecast descriptions and calculate a daily temperature midpoint.</span></div>
+          <div class="step"><span class="step-num">STEP 03</span><b>Model demand</b><span>Assign triangular distributions to weather categories and scale hot days.</span></div>
+          <div class="step"><span class="step-num">STEP 04</span><b>Optimise stock</b><span>Estimate the cost of ordering too little or too much.</span></div>
+          <div class="step"><span class="step-num">STEP 05</span><b>Run simulations</b><span>Compare candidate quantities across repeated simulated operating days.</span></div>
+          <div class="step"><span class="step-num">STEP 06</span><b>Compare outcomes</b><span>Summarise mean daily profit and confidence intervals.</span></div>
+        </div>
+        <p class="footnotes">Tools used in the analysis included Python, pandas, NumPy, Matplotlib and Seaborn for data preparation and analysis, alongside Arena simulation output for the final scenario comparison.</p>
+      </section>
+
+      <section id="weather">
+        <span class="section-kicker">03 · Reading the weather</span>
+        <h2>What did December look like?</h2>
+        <p>The original dataset contained 9,336 forecast records and 28 columns for 2024. I focused on the date, forecast issue timestamp, general forecast description, and forecast high and low temperatures. After converting timestamps, removing duplicate issue times and filtering December 2024, I retained 274 forecast updates.</p>
+        <p>Forecasts were not issued at one fixed time every day. The update-count chart showed a concentration around 5 pm. To create one observation per day using a relatively consistent afternoon window, I retained the first available forecast issued between 2 pm and 7 pm. This produced one selected observation for each of the 31 days in December.</p>
+        <h3>Grouping forecasts into three categories</h3>
+        <p>For the demand model, I simplified the original forecast descriptions into three broad categories. Thundery showers were treated as bad weather. Light rain, showers and moderate rain were grouped as less favourable weather. The remaining descriptions in the selected sample—including cloudy, windy and partly cloudy—were grouped as okay weather.</p>
+        <figure>
+          <div class="figure-title">Weather conditions in December 2024</div>
+          <div class="figure-subtitle">Selected afternoon forecast · 31 days</div>
+          <div class="bar-row"><span class="bar-label">Bad weather</span><div class="bar-track"><div class="bar-fill rust" style="width:48.39%"></div></div><span class="bar-value">15 days</span></div>
+          <div class="bar-row"><span class="bar-label">Less favourable</span><div class="bar-track"><div class="bar-fill yellow" style="width:25.81%"></div></div><span class="bar-value">8 days</span></div>
+          <div class="bar-row"><span class="bar-label">Okay weather</span><div class="bar-track"><div class="bar-fill" style="width:25.81%"></div></div><span class="bar-value">8 days</span></div>
+          <figcaption>Bad weather accounted for 15 of the 31 selected days (48.4%). The categories are modelling groupings based on the forecast text, not official NEA severity classifications.</figcaption>
+        </figure>
+        <h3>Adding a temperature indicator</h3>
+        <p>I calculated the midpoint of the forecast high and low temperatures for each selected day. A midpoint of 29°C or above was classified as hot. This threshold was used as a simple indicator for testing whether warmer conditions might increase demand for a cold drink.</p>
+        <div class="two-col">
+          <div class="mini-panel"><small>Hot days · midpoint ≥ 29°C</small><strong>21 / 31</strong><p>67.7% of the selected December days.</p></div>
+          <div class="mini-panel"><small>Not hot · midpoint &lt; 29°C</small><strong>10 / 31</strong><p>32.3% of the selected December days.</p></div>
+        </div>
+      </section>
+
+      <section id="demand">
+        <span class="section-kicker">04 · Turning weather into demand</span>
+        <h2>Weather is not demand, so assumptions are needed</h2>
+        <p>Historical forecast data tells us how often particular weather conditions occurred, but it does not tell us how many cups a lemonade stand would sell. I could not identify a sufficiently credible source for daily sales volumes for a comparable small drinks business. I therefore used assumed demand ranges and made that uncertainty explicit in the model.</p>
+        <p>Each weather category was represented by a triangular distribution, defined by a minimum, most likely and maximum daily demand. This distribution is useful when a precise historical sales dataset is unavailable but a plausible range and a most-likely value can be specified.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Weather category</th><th class="num">Minimum</th><th class="num">Most likely</th><th class="num">Maximum</th></tr></thead>
+            <tbody>
+              <tr><td>Okay weather</td><td class="num">200</td><td class="num">250</td><td class="num">450</td></tr>
+              <tr><td>Less favourable weather</td><td class="num">100</td><td class="num">150</td><td class="num">300</td></tr>
+              <tr><td>Bad weather</td><td class="num">30</td><td class="num">50</td><td class="num">150</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The model then compared two scenarios. Scenario A used weather categories alone. Scenario B added the temperature indicator: when the midpoint was at least 29°C, all three demand parameters were multiplied by 1.25, representing an assumed 25% increase in demand on hot days.</p>
+        <figure>
+          <div class="figure-title">Estimated December demand</div>
+          <div class="figure-subtitle">Weighted demand distribution across observed weather and temperature combinations</div>
+          <div class="two-col">
+            <div class="mini-panel"><small>Scenario A · Weather only</small><strong>161.83</strong><p>Estimated average cups per day · SD 100.54</p></div>
+            <div class="mini-panel"><small>Scenario B · Weather + heat</small><strong>187.26</strong><p>Estimated average cups per day · SD 116.88</p></div>
+          </div>
+          <figcaption>Including the hot-day multiplier increased the modelled mean demand by approximately 15.7%. The difference reflects the assumed multiplier, not a measured causal effect of temperature on real sales.</figcaption>
+        </figure>
+      </section>
+
+      <section id="economics">
+        <span class="section-kicker">05 · The inventory trade-off</span>
+        <h2>How much does it cost to get the quantity wrong?</h2>
+        <p>The next step was to connect demand to the economics of the stand. The newsvendor model balances two opposing costs: the lost contribution from not having enough stock, and the loss from preparing more than customers buy.</p>
+        <h3>Estimating the economics per cup</h3>
+        <p>The recipe was based on a lemon iced tea reference, while ingredient and cup costs were estimated from supermarket prices recorded in the project costing work. The selling price was set at the midpoint of a $2.50–$3.80 range. The submission uses the $ symbol without explicitly labelling the currency, so I have reproduced it as written.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Input</th><th class="num">Amount per cup</th></tr></thead>
+            <tbody>
+              <tr><td>Sugar</td><td class="num">$0.0230</td></tr>
+              <tr><td>Lemon</td><td class="num">$0.1050</td></tr>
+              <tr><td>Ice</td><td class="num">$0.1070</td></tr>
+              <tr><td>Cup</td><td class="num">$0.0738</td></tr>
+              <tr><td><strong>Total unit cost</strong></td><td class="num"><strong>$0.3088</strong></td></tr>
+              <tr><td>Assumed selling price</td><td class="num">$3.15</td></tr>
+              <tr><td>Assumed salvage value</td><td class="num">$0.0980</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Salvage value represents the estimated recovery from unused ingredients at the end of the selling period. In this model, the ice was treated as having no salvage value because it melts, and the salvage estimate was built from the sugar and lemon components.</p>
+        <h3>Balancing underage and overage costs</h3>
+        <p>The underage cost is the contribution missed when one fewer cup is available than demand requires. The overage cost is the net loss from preparing one extra cup that remains unsold.</p>
+        <div class="formula">Critical ratio = (p − c) / (p − s)<small>p = selling price · c = unit cost · s = salvage value</small></div>
+        <p>Using the project's inputs gives a critical ratio of approximately 0.9309. Under the normal approximation used in the notebook, this corresponds to a z-score of approximately 1.4828. The initial analytical quantity estimate is calculated as the mean demand plus the z-score multiplied by the demand standard deviation.</p>
+        <div class="formula">Q = μ + zσ<small>Expected demand + service-level adjustment for demand uncertainty</small></div>
+        <p>This calculation produced normal-approximation benchmarks of approximately 311 cups for Scenario A and 361 cups for Scenario B. The final quantities used in the reported simulation comparison were 335 and 400 cups respectively; the submission does not show the complete search or adjustment used to move from the analytical benchmarks to those final candidate quantities.</p>
+      </section>
+
+      <section id="simulation">
+        <span class="section-kicker">06 · Testing the scenarios</span>
+        <h2>Using simulation to compare the decisions</h2>
+        <p>An analytical quantity is useful, but a simulation makes it possible to compare the financial outcomes under repeated demand uncertainty. I evaluated the two scenarios using Arena output, with 30 independent replications of 10,000 simulated days for each scenario.</p>
+        <p>The reported final comparison used 335 cups for the weather-only scenario and 400 cups for the weather-plus-heat scenario. Daily profit was extracted from the replication output and summarised across the 30 replications. I then calculated confidence intervals to quantify uncertainty around the mean profit estimates.</p>
+        <div class="note"><p><strong>How to read the intervals:</strong> the 95% confidence interval describes the precision of the estimated mean daily profit across replications. It is not a prediction interval for the profit on any one particular day.</p></div>
+      </section>
+
+      <section id="results">
+        <span class="section-kicker">07 · Results</span>
+        <h2>Including temperature produced the higher simulated profit</h2>
+        <p>The weather-plus-heat scenario produced a mean daily profit of $479.20, compared with $471.89 for the weather-only scenario. That is a simulated improvement of $7.31 per day, or around 1.5%, under the assumptions and candidate quantities used in this model.</p>
+        <figure>
+          <div class="figure-title">Mean simulated daily profit</div>
+          <div class="figure-subtitle">Dollars as reported in the project · 30 replications per scenario</div>
+          <div class="profit-chart">
+            <div class="profit-row"><span>Weather only</span><div class="profit-track"><div class="profit-fill" style="width:94.38%"></div></div><span class="profit-value">$471.89</span></div>
+            <div class="profit-row"><span>Weather + heat</span><div class="profit-track"><div class="profit-fill alt" style="width:95.84%"></div></div><span class="profit-value">$479.20</span></div>
+          </div>
+          <figcaption>Bars are scaled to a $500 reference, so the visual difference is intentionally modest. These are simulated mean profits, not actual lemonade stand earnings.</figcaption>
+        </figure>
+        <div class="result-callout"><strong>+$7.31</strong><span>Higher mean daily profit in Scenario B compared with Scenario A. The paired 95% confidence interval for the difference is approximately +$7.07 to +$7.55.</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Scenario</th><th class="num">Q*</th><th class="num">Mean profit</th><th class="num">95% CI</th></tr></thead>
+            <tbody>
+              <tr><td>A · Weather only</td><td class="num">335</td><td class="num">$471.89</td><td class="num">$470.58–$473.21</td></tr>
+              <tr><td>B · Weather + heat</td><td class="num">400</td><td class="num">$479.20</td><td class="num">$477.76–$480.65</td></tr>
+              <tr><td><strong>B − A difference</strong></td><td class="num">—</td><td class="num"><strong>+$7.31</strong></td><td class="num">+$7.07–+$7.55</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The confidence interval for the difference is above zero, suggesting that the higher mean profit in Scenario B was not simply due to random variation across the reported replications. The conclusion is specific to this model: it shows that the heat-adjusted assumptions performed better in the simulation, not that a 25% increase in real-world demand has been established.</p>
+      </section>
+
+      <section id="limitations">
+        <span class="section-kicker">08 · Assumptions and limitations</span>
+        <h2>What this model can—and cannot—tell us</h2>
+        <p>This project is best viewed as a structured decision model rather than a validated sales forecasting system. Several assumptions matter to the final result:</p>
+        <div class="note rust"><p><strong>Demand ranges are assumed.</strong> The triangular distributions were selected because comparable daily sales data could not be established from a credible source. Different minimum, most-likely and maximum values could materially change the optimal quantity and profit.</p></div>
+        <p><strong>The hot-day uplift is assumed.</strong> The 25% multiplier is a scenario assumption. The project does not have observed lemonade sales linked to weather, so the model cannot estimate the actual causal effect of temperature.</p>
+        <p><strong>The weather sample is one month.</strong> December 2024 provides 31 selected daily observations. It is not enough to represent all seasonal patterns or the full range of Singapore weather throughout the year.</p>
+        <p><strong>Forecast categories are simplified.</strong> Grouping different forecast descriptions into three categories makes the model manageable, but it loses detail. The afternoon forecast is also only a proxy for conditions over the entire selling day.</p>
+        <p><strong>The final quantity selection needs more documentation.</strong> The notebook calculates normal-approximation benchmarks of about 311 and 361 cups, while the simulation summary reports 335 and 400 cups. The steps used to select the final quantities are not fully shown in the submitted material.</p>
+        <p>These limitations do not make the exercise unhelpful. They identify what additional evidence would make the model stronger: actual sales by day, location and time; a longer weather history; better estimates of ingredient waste; and a documented search over inventory quantities.</p>
+      </section>
+
+      <section id="conclusion">
+        <span class="section-kicker">09 · Conclusion</span>
+        <h2>A small inventory decision connects data to operations</h2>
+        <p>This project brought together data preparation, exploratory analysis, probability distributions, inventory theory and discrete-event simulation to examine a practical business question. Historical weather forecasts were transformed into daily categories, those categories informed a demand model, and the resulting uncertainty was used to compare two inventory strategies.</p>
+        <p>Under the assumptions used, the scenario that included a hot-day demand uplift produced a higher simulated mean daily profit and a larger inventory target. The more important takeaway is the decision-making process: even a simple business can benefit from making its assumptions explicit, quantifying the cost of ordering too much or too little, and testing decisions before committing resources.</p>
+        <p>The next step would be to replace assumed demand ranges with real sales observations and test whether the apparent benefit of temperature remains when the model is calibrated against actual customer behaviour.</p>
+        <div class="refs">
+          <h3>Project references</h3>
+          <ul>
+            <li>Historical Singapore weather forecast CSV for 2024, used in the submitted analysis.</li>
+            <li><a href="https://www.nea.gov.sg/media/news/news/index/spore-records-wettest-ever-march-and-hottest-ever-june-and-november-in-2025" target="_blank" rel="noopener">National Environment Agency: Singapore records wettest-ever March and hottest-ever June and November in 2025</a> — contextual reference recorded in the notebook for temperature.</li>
+            <li><a href="https://www.acouplecooks.com/lemon-iced-tea/" target="_blank" rel="noopener">A Couple Cooks: Lemon Iced Tea</a> — recipe reference noted in the project.</li>
+          </ul>
+        </div>
+        <p style="margin-top:30px"><span class="pill">Python</span><span class="pill">pandas</span><span class="pill">NumPy</span><span class="pill">Seaborn</span><span class="pill">Arena</span><span class="pill">Inventory optimisation</span><span class="pill">Simulation</span></p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner"><span>© 2026 Alvin Lim · Lemonade stand inventory project</span><span><a href="https://github.com/alvinhh01/lemonadestandproject" target="_blank" rel="noopener">View source repository ↗</a></span></div>
+  </footer>
+</body>
+</html>
