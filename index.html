@@ -42,13 +42,8 @@
     .formal-title { max-width: 850px; color: var(--green); font-size: .88rem; font-weight: 650; line-height: 1.5; margin: 18px 0 -8px; }
     .byline { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .82rem; margin-top: 28px; }
     .byline .dot { width: 5px; height: 5px; background: var(--yellow); border-radius: 50%; }
-    .hero-panel { margin-top: 42px; background: var(--green); color: #fffdf8; border-radius: 8px; padding: 26px 30px; display: grid; grid-template-columns: 1.1fr 2fr; gap: 30px; box-shadow: var(--shadow); }
-    .hero-panel p { margin: 0; color: rgba(255,253,248,.77); font-size: .88rem; }
-    .hero-panel strong { display: block; color: #fff; font-family: var(--serif); font-size: 1.48rem; font-weight: 500; line-height: 1.25; margin-bottom: 7px; }
-    .hero-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; align-content: center; }
-    .hero-stat { border-left: 1px solid rgba(255,255,255,.25); padding-left: 18px; }
-    .hero-stat b { display: block; font-family: var(--serif); font-size: 1.85rem; font-weight: 500; line-height: 1.2; }
-    .hero-stat span { color: rgba(255,253,248,.72); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
+    .tools-line { margin: 30px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; line-height: 1.7; }
+    .tools-line strong { color: var(--green); font-weight: 750; }
     .layout { max-width: 1160px; margin: 0 auto; padding: 0 28px 90px; display: grid; grid-template-columns: 215px minmax(0, 760px); gap: 62px; align-items: start; }
     .toc { position: sticky; top: 24px; padding-top: 13px; }
     .toc-title { color: var(--muted); letter-spacing: .13em; font-size: .68rem; text-transform: uppercase; font-weight: 800; margin-bottom: 15px; }
@@ -113,19 +108,12 @@
       .toc { position: static; display: flex; gap: 8px 15px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--line); }
       .toc-title { width: 100%; margin: 0; }
       .toc a { padding: 0; border: 0; }
-      .hero-panel { grid-template-columns: 1fr; }
-      .hero-stats { margin-top: 4px; }
     }
     @media (max-width: 600px) {
       .topbar-inner { padding: 14px 18px; }
       .top-links { gap: 12px; }
       .hero { padding: 52px 20px 40px; }
       .layout { padding: 0 20px 65px; }
-      .hero-stats { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-      .hero-stat { padding-left: 10px; }
-      .hero-stat b { font-size: 1.4rem; }
-      .hero-stat span { font-size: .6rem; }
-      .hero-panel { padding: 22px; }
       .workflow { grid-template-columns: 1fr 1fr; }
       .two-col { grid-template-columns: 1fr; }
       figure { padding: 18px 15px; }
@@ -155,17 +143,7 @@
     <p class="formal-title">Project: Using Monte Carlo Simulation to Develop an Optimal Solution for a Lemonade Vendor (Newsvendor Problem)</p>
     <p class="dek">Using Singapore weather forecasts, the newsvendor model and Arena simulation to compare inventory decisions under uncertain, weather-dependent demand.</p>
     <div class="byline"><span>Alvin Lim Huan Hao</span></div>
-    <div class="hero-panel">
-      <div>
-        <strong>Using simulation to answer a simple but uncertain inventory question.</strong>
-        <p>Prepare too little and potential sales are lost. Prepare too much and unsold ingredients may have little recovery value. This project applies the newsvendor model and Arena simulation to compare inventory policies under December weather conditions.</p>
-      </div>
-      <div class="hero-stats">
-        <div class="hero-stat"><b>9,336</b><span>Weather records</span></div>
-        <div class="hero-stat"><b>31</b><span>December days</span></div>
-        <div class="hero-stat"><b>2</b><span>Demand scenarios</span></div>
-      </div>
-    </div>
+    <p class="tools-line"><strong>Tools used:</strong> Python for data preparation and calculations · regular expressions (regex) to extract profit results from Arena output logs · Rockwell Arena for simulation.</p>
   </div>
 
   <main class="layout">
@@ -203,7 +181,6 @@
           <div class="step"><span class="step-num">STEP 05</span><b>Run simulations</b><span>Compare candidate quantities across repeated simulated operating days.</span></div>
           <div class="step"><span class="step-num">STEP 06</span><b>Compare outcomes</b><span>Summarise mean daily profit and confidence intervals.</span></div>
         </div>
-        <p class="footnotes">Tools used in the analysis included Python, pandas, NumPy, Matplotlib and Seaborn for data preparation and analysis, alongside Arena simulation output for the final scenario comparison.</p>
       </section>
 
       <section id="weather">
